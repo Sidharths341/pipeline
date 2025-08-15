@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindMate: Complete Pipeline Diagram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.6.1/mermaid.min.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .mermaid {
+            display: flex;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 p-4 sm:p-8">
+    <div class="max-w-6xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">MindMate: Complete Project Pipeline</h1>
+            <p class="text-gray-600 mt-2">A visual representation of the system architecture and data flow.</p>
+        </div>
+
+        <!-- Diagram 1: Live Application Pipeline -->
+        <div class="mb-12">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4 pb-2 border-b">1. Live Application Pipeline</h2>
+            <p class="text-gray-600 mb-4">This diagram shows the real-time journey of a user's request through the deployed services.</p>
+            <div class="mermaid-container overflow-x-auto bg-gray-50 p-4 rounded">
+                <div class="mermaid">
+graph TD
+    subgraph Browser ["User's Browser"]
+        User([User])
+        Frontend[React Frontend on Vercel]
+    end
+
+    subgraph BackendInfra ["Backend Infrastructure"]
+        Backend[Node.js Backend on Render]
+        Database[(MongoDB Atlas)]
+    end
+    
+    subgraph AI ["AI / ML Services"]
+        TextModel[Text Emotion Model<br/>Python/Flask on Hugging Face]
+        VoiceModel[Voice Emotion Model<br/>Python/Flask on Hugging Face]
+        LLM[Google Gemini API]
+    end
+
+    %% Text Input Flow
+    User -->|"1. Types message"| Frontend
+    Frontend -->|"2. HTTPS POST<br/>{text: '...'}"| Backend
+    Backend -->|"3. API Call"| TextModel
+    TextModel -->|"4. Emotion JSON<br/>{emotion: 'sadness'}"| Backend
+    Backend -->|"5. Constructs Prompt"| LLM
+    LLM -->|"6. Empathetic Response"| Backend
+    Backend -->|"7. Final Reply"| Frontend
+    Frontend -->|"8. Displays Result"| User
+
+    %% Voice Input Flow
+    User -.->|"1a. Voice Input"| Frontend
+    Frontend -.->|"1b. Speech-to-Text"| Backend
+    Backend -.->|"3a. Voice Analysis"| VoiceModel
+    VoiceModel -.->|"4a. Voice Emotion"| Backend
+
+    %% Database Connection
+    Backend <-.-> Database
+
+    classDef userClass fill:#e1f5fe,stroke:#01579b,stroke-width:2px
+    classDef frontendClass fill:#f3e5f5,stroke:#4a148c,stroke-width:2px
+    classDef backendClass fill:#e8f5e8,stroke:#1b5e20,stroke-width:2px
+    classDef aiClass fill:#fff3e0,stroke:#e65100,stroke-width:2px
+
+    class User userClass
+    class Frontend frontendClass
+    class Backend,Database backendClass
+    class TextModel,VoiceModel,LLM aiClass
+                </div>
+            </div>
+        </div>
+
+        <!-- Diagram 2: Offline Model Training Pipeline -->
+        <div>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4 pb-2 border-b">2. Offline Model Training Pipeline</h2>
+            <p class="text-gray-600 mb-4">This diagram shows the foundational steps required to build and prepare the custom AI models before they are deployed.</p>
+            <div class="mermaid-container overflow-x-auto bg-gray-50 p-4 rounded">
+                <div class="mermaid">
+graph TD
+    subgraph TextPipeline ["Text Emotion Model Training"]
+        A1[Hugging Face Hub<br/>dair-ai/emotion dataset]
+        A2[Google Colab w/ GPU]
+        A3[Hugging Face Hub<br/>bert-base-multilingual-cased]
+        A4[Saved Model Files]
+        A5[Flask API]
+        A6[Docker Container]
+        A7[Deployed on HF Spaces]
+        
+        A1 --> A2
+        A3 --> A2
+        A2 -->|"Fine-tuning"| A4
+        A4 --> A5
+        A5 --> A6
+        A6 --> A7
+    end
+
+    subgraph VoicePipeline ["Voice Emotion Model Training"]
+        B1[Team Voice Recordings]
+        B2[Custom Malayalam .wav files]
+        B3[Librosa Feature Extraction]
+        B4[Feature Data CSV]
+        B5[Scikit-learn SVM Training]
+        B6[Saved Model .pkl File]
+        B7[Flask API]
+        B8[Docker Container]
+        B9[Deployed on HF Spaces]
+        
+        B1 --> B2
+        B2 --> B3
+        B3 --> B4
+        B4 --> B5
+        B5 --> B6
+        B6 --> B7
+        B7 --> B8
+        B8 --> B9
+    end
+
+    classDef dataClass fill:#e3f2fd,stroke:#0277bd,stroke-width:2px
+    classDef processClass fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+    classDef deployClass fill:#fce4ec,stroke:#ad1457,stroke-width:2px
+
+    class A1,A3,B1,B2,B4 dataClass
+    class A2,A5,B3,B5,B7 processClass
+    class A7,B9 deployClass
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'default',
+            flowchart: {
+                useMaxWidth: true,
+                htmlLabels: true
+            }
+        });
+    </script>
+</body>
+</html>
